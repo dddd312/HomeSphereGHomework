@@ -1,7 +1,14 @@
 package DeviceMange;
 
+import MyDeviceFactory.DeviceCilent;
+import MyDeviceFactory.DeviceFactory;
+import MyTools.IdGenerater;
+
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.List;
+import java.util.Scanner;
+import java.util.stream.Collectors;
 
 
 public class Manufacturer {
@@ -119,6 +126,67 @@ public class Manufacturer {
             }
         }
     }
+    /**
+     * 通过用户交互方式创建设备
+     * <p>
+     * 该方法会引导用户输入设备类型和名称，然后通过工厂模式创建对应的设备对象，
+     * 并自动生成设备ID，最后将新设备添加到制造商的设备列表中。
+     * 整个过程包含用户输入、工厂创建、ID生成和设备添加等步骤。
+     * </p>
+     *
+     * @throws IllegalArgumentException 当用户输入无效的设备类型时抛出
+     */
+    public void createDevice(){
+        // 使用try-with-resources确保Scanner资源自动关闭
+        try(Scanner sc  = new Scanner(System.in)) {
+            // 提示用户输入设备类型
+            System.out.print("请输入设备类型：（1.空调 2.智能灯泡 3.智能锁 4.智能体重秤）");
+            String type = sc.nextLine();
+
+            // 根据用户输入的类型获取对应的设备工厂
+            DeviceFactory factory = DeviceCilent.getFactory(type);
+
+            // 提示用户输入设备名称
+            System.out.print("输入设备名称：");
+            String name = sc.nextLine();
+
+            // 获取当前所有设备的ID列表，用于生成不重复的新ID
+            List<Integer> nowIds = this.devices.stream()
+                    .map(Device::getDeviceId).collect(Collectors.toList());
+            int newId = IdGenerater.generateId(nowIds);
+
+            // 使用工厂创建新设备，传入生成的ID、设备名称和当前制造商
+            Device device = factory.createDevice(newId, name, this);
+
+            // 将新设备添加到制造商的设备列表中
+            this.addDevice(device);
+            System.out.println("设备创建成功！");
+        }catch (IllegalArgumentException e){
+            // 捕获并处理无效设备类型异常
+            System.out.println(e.getMessage());
+        }
+    }
 
 
+    /**
+     * 重写toString方法，返回制造商的字符串表示形式
+     * 格式为："Manufacturer{manufacturerId=xxx, name='xxx', protocols='xxx'}"
+     *
+     * @return 包含制造商ID、名称和协议的格式化字符串
+     */
+    @Override
+    public String toString(){
+        return "Manufacturer{" +
+                "manufacturerId=" + manufacturerId +
+                ", name='" + name + '\'' +
+                ", protocols='" + protocols + '\'' +
+                '}';
+    }
+
+//    public static void main(String[] args) {
+//        Manufacturer m = new Manufacturer(1, "test", "test");
+//        System.out.println(m.getDevices());
+//        m.createDevice();
+//        System.out.println(m.getDevices());
+//    }
 }

@@ -3,6 +3,8 @@ package DeviceMange;
 import PowerMange.RunningLog;
 
 import java.util.ArrayList;
+import java.util.List;
+
 
 
 public abstract class Device {
@@ -18,6 +20,8 @@ public abstract class Device {
     private Manufacturer manufacturer;
     /**运行日志列表*/
     private final ArrayList<RunningLog> runningLogs = new ArrayList<>();
+    /**面板列表*/
+    private List<DeviceListener> listeners = new ArrayList<>();
 
     /**
      * 构造方法，用于初始化设备的基本信息
@@ -39,6 +43,7 @@ public abstract class Device {
         this.powerStatus = false;
         this.manufacturer = m;
     }
+    public Device() {}
 
     /**
      * 获取设备ID
@@ -68,6 +73,14 @@ public abstract class Device {
     public boolean isPowerStatus() {
         return powerStatus;
     }
+    /**
+     * 获取设备制造商信息
+     * @return 返回设备的制造商对象，包含厂商的详细信息
+     * @see Manufacturer 制造商类，包含厂商名称、地址等信息
+     */
+    public Manufacturer getManufacturer() {
+        return manufacturer;
+    }
 
     /**
      * 设置设备ID
@@ -87,6 +100,21 @@ public abstract class Device {
         this.name = name;
     }
     /**
+     * 设置设备制造商信息
+     * <p>
+     * 此方法用于更新设备的制造商信息。如果传入的制造商对象为null，
+     * 则不会执行任何修改操作，保持原有制造商信息不变。
+     * </p>
+     *
+     * @param manufacturer 要设置的制造商对象，包含厂商名称、地址等信息。
+     *                     如果为null，则不执行设置操作。
+     * @see Manufacturer 制造商类，包含厂商的详细信息
+     */
+    public void setManufacturer(Manufacturer manufacturer){
+        if(manufacturer == null) return;
+        this.manufacturer = manufacturer;
+    }
+    /**
      * 设置设备在线状态
      * @param isOnline 要设置的在线状态，true表示设备在线，false表示设备离线
      */
@@ -100,10 +128,40 @@ public abstract class Device {
     public void setPowerStatus(boolean powerStatus) {
         this.powerStatus = powerStatus;
     }
+    //RunningLog
+    /**
+     * 添加跑步日志到日志列表中。
+     * <p>
+     * 此方法用于将指定的跑步日志对象添加到当前维护的跑步日志集合中。
+     * 若传入的日志对象为{@code null}，则不执行任何操作，直接返回，避免添加空引用。
+     * </p>
+     *
+     * @param log 要添加的跑步日志对象，可为{@code null}（为{@code null}时不添加）
+     * @see RunningLog
+     */
+    public void addRunningLog(RunningLog log){
+        if(log == null) return;
+        runningLogs.add(log);
+    }
+    /**
+     * 获取当前所有的跑步日志列表。
+     * <p>
+     * 此方法返回当前维护的跑步日志集合，调用者可通过返回的列表访问所有已添加的跑步日志。
+     * </p>
+     *
+     * @return 包含所有跑步日志的{@code List<RunningLog>}集合，不会返回{@code null}
+     * @see RunningLog
+     */
+    public List<RunningLog>  getRunningLogs(){
+        return runningLogs;
+    }
 
     //抽象方法
     public abstract void powerOn();
     public abstract void powerOff();
+    public abstract String formatToJsonString();
+    public abstract Device parseFromJsonString(String json);
+    public abstract void operation();
 
     /**
      * 重写toString方法，返回设备的字符串表示形式
@@ -145,6 +203,25 @@ public abstract class Device {
         // 类型转换后比较设备ID
         Device t = (Device) o;
         return this.deviceId == t.deviceId;
+    }
+
+    //面板相关
+    public void addDeviceListener(DeviceListener listener) {
+        if (!listeners.contains(listener) && listener != null) {
+            listeners.add(listener);
+        }
+    }
+
+    public void removeDeviceListener(DeviceListener listener) {
+        if(listeners.contains(listener)) {
+            listeners.remove(listener);
+        }
+    }
+
+    public void notifyDeviceStateChanged() {
+        for (DeviceListener listener : listeners) {
+            listener.responseDeviceStateChanged(this);
+        }
     }
 
 

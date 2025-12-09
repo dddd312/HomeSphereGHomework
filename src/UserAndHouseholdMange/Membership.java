@@ -66,5 +66,13 @@ public class Membership {
     public Household getHousehold() {
         return household;
     }
+    /**
+     * 设置成员在家庭中的角色
+     * @param role 要设置的新角色，如果为null或空字符串则不进行任何操作
+     */
+    public void setRole(String role){
+        if(role == null||role.isEmpty()) return;
+        this.role = role;
+    }
 
 }

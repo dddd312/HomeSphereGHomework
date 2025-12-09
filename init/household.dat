@@ -1,0 +1,26 @@
+Household{householdId=1, address='西安市友谊西路127号'}
+Household{householdId=2, address='西安市长安区东祥路1号'}
+User{userId=1, loginName='hxt', userName='航小天', phoneNumber='13011112222'}
+User{userId=2, loginName='jxc', userName='计小才', phoneNumber='13033334444'}
+Membership{householdId=1, userId=0, joinDate='2025-10-06', role='admin'}
+Membership{householdId=1, userId=1, joinDate='2025-10-06', role='admin'}
+Membership{householdId=2, userId=2, joinDate='2025-10-06', role='admin'}
+Room{roomId=1, householdId=1, name='客厅', area=25.5}
+Room{roomId=1, householdId=2, name='我的客厅', area=25.5}
+Room{roomId=2, householdId=1, name='主卧', area=18.0}
+Room{roomId=3, householdId=1, name='次卧', area=16.2}
+Manufacturer{manufacturerId=1, name='米家智能家居有限公司', protocols=ZigBee}
+Manufacturer{manufacturerId=2, name='格林智能家居设备制造厂', protocols=WiFi}
+AirConditioner{deviceId=4921, householdId=1, roomId=1, name='客厅空调', manufacturer=Manufacturer{manufacturerId=1, name='米家智能家居有限公司', protocols=ZigBee}, currTemp=26.0, targetTemp=26.0}
+AirConditioner{deviceId=3427, householdId=1, roomId=2, name='主卧空调', manufacturer=Manufacturer{manufacturerId=2, name='格林智能家居设备制造厂', protocols=WiFi}, currTemp=26.0, targetTemp=26.0}
+AirConditioner{deviceId=2290, householdId=1, roomId=3, name='次卧空调', manufacturer=Manufacturer{manufacturerId=2, name='格林智能家居设备制造厂', protocols=WiFi}, currTemp=26.0, targetTemp=26.0}
+LightBulb{deviceId=8416, householdId=1, roomId=1, name='客厅吸顶灯', manufacturer=Manufacturer{manufacturerId=1, name='米家智能家居有限公司', protocols=ZigBee}, brightness=80, colorTemp=5400}
+LightBulb{deviceId=7694, householdId=1, roomId=2, name='主卧灯', manufacturer=Manufacturer{manufacturerId=1, name='米家智能家居有限公司', protocols=ZigBee}, brightness=80, colorTemp=5400}
+LightBulb{deviceId=2396, householdId=1, roomId=3, name='次卧灯', manufacturer=Manufacturer{manufacturerId=1, name='米家智能家居有限公司', protocols=ZigBee}, brightness=80, colorTemp=5400}
+SmartLock{deviceId=371, householdId=1, roomId=1, name='智能门锁', manufacturer=Manufacturer{manufacturerId=2, name='格林智能家居设备制造厂', protocols=WiFi}, isLocked=true, batteryLevel=100}
+AirConditioner{deviceId=8206, householdId=2, roomId=1, name='我的空调', manufacturer=Manufacturer{manufacturerId=1, name='米家智能家居有限公司', protocols=ZigBee}, currTemp=26.0, targetTemp=26.0}
+LightBulb{deviceId=5480, householdId=2, roomId=1, name='智能灯', manufacturer=Manufacturer{manufacturerId=1, name='米家智能家居有限公司', protocols=ZigBee}, brightness=80, colorTemp=5400}
+SmartLock{deviceId=8483, householdId=2, roomId=1, name='智能锁', manufacturer=Manufacturer{manufacturerId=2, name='格林智能家居设备制造厂', protocols=WiFi}, isLocked=true, batteryLevel=100}
+AutomationScene{sceneId=1, householdId=1, name='早安模式', description='开启卧室灯光并设置舒适温度', actions=[DeviceAction{command='powerOn', parameters='', deviceId=7694}, DeviceAction{command='powerOn', parameters='', deviceId=2396}, DeviceAction{command='powerOn', parameters='', deviceId=3427}, DeviceAction{command='setTemperature', parameters='26.0', deviceId=3427}, DeviceAction{command='powerOn', parameters='', deviceId=2290}, DeviceAction{command='setTemperature', parameters='26.0', deviceId=2290}], triggers=[TimeTrigger{timeExpr='07:00:00', activeDays='1,2,3,4,5'}]}
+AutomationScene{sceneId=3, householdId=1, name='影院模式', description='降低客厅灯光，开启客厅空调设置凉爽温度', actions=[DeviceAction{command='powerOn', parameters='', deviceId=8416}, DeviceAction{command='setBrightness', parameters='20', deviceId=8416}, DeviceAction{command='setColorTemp', parameters='3000', deviceId=8416}, DeviceAction{command='powerOn', parameters='', deviceId=4921}, DeviceAction{command='setTemperature', parameters='26.0', deviceId=4921}], triggers=[]}
+AutomationScene{sceneId=2, householdId=1, name='离家模式', description='关闭所有设备，门锁上锁', actions=[DeviceAction{command='powerOff', parameters='', deviceId=8416}, DeviceAction{command='powerOff', parameters='', deviceId=7694}, DeviceAction{command='powerOff', parameters='', deviceId=2396}, DeviceAction{command='powerOff', parameters='', deviceId=4921}, DeviceAction{command='powerOff', parameters='', deviceId=3427}, DeviceAction{command='powerOff', parameters='', deviceId=2290}, DeviceAction{command='setLocked', parameters='true', deviceId=371}], triggers=[]}

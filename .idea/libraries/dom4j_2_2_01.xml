@@ -1,0 +1,15 @@
+<component name="libraryTable">
+  <library name="dom4j-2.2.01">
+    <CLASSES>
+      <root url="jar://$PROJECT_DIR$/lib/dom4j-2.2.0.jar!/" />
+      <root url="jar://$PROJECT_DIR$/lib/fastjson2-2.0.59.jar!/" />
+      <root url="jar://$PROJECT_DIR$/lib/hamcrest-core-1.3.jar!/" />
+      <root url="jar://$PROJECT_DIR$/lib/junit-4.13.1.jar!/" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES>
+      <root url="jar://$PROJECT_DIR$/lib/dom4j-2.2.0-sources.jar!/" />
+      <root url="jar://$PROJECT_DIR$/lib/fastjson2-2.0.59-sources.jar!/" />
+    </SOURCES>
+  </library>
+</component>

@@ -1,5 +1,7 @@
 package AutomaticationAndScene;
 
+import AutomaticationAndScene.DeviceCommand.Command;
+
 import java.util.LinkedList;
 
 
@@ -12,6 +14,7 @@ public class AutomationScene {
     private String description;
     /**执行动作列表*/
     private final LinkedList<DeviceAction> actions = new LinkedList<>();
+    private final LinkedList<Command> commands = new LinkedList<>();
     /**触发器列表*/
     private final LinkedList<Trigger> triggers = new LinkedList<>();
 
@@ -106,6 +109,35 @@ public class AutomationScene {
     }
 
     /**
+     * 向场景中添加一个设备命令
+     * 如果传入的命令对象为null，则不执行任何操作
+     *
+     * @param command 要添加的设备命令对象，非null才会被添加到命令列表中
+     */
+    public  void addCommand(Command command){
+        if(command == null) return;
+        commands.add(command);
+    }
+    /**
+     * 从场景中移除指定的设备命令
+     * 如果传入的命令对象为null，则不执行任何操作
+     *
+     * @param command 要移除的设备命令对象，非null才会从命令列表中移除
+     */
+    public void removeCommand(Command command){
+        if(command == null) return;
+        commands.remove(command);
+    }
+    /**
+     * 获取场景中所有设备命令的列表
+     *
+     * @return 返回包含所有设备命令的LinkedList集合，可能为空但不会为null
+     */
+    public LinkedList<Command> getCommands(){
+        return commands;
+    }
+
+    /**
      * 向场景中添加一个触发器
      * 如果传入的触发器对象为null，则不执行任何操作
      *
@@ -140,8 +172,8 @@ public class AutomationScene {
      */
     public void manualTrig(){
         // 遍历动作列表并执行每个动作
-        for(DeviceAction action : actions){
-            action.execute();
+        for(Command command:commands){
+            command.execute();
         }
     }
 

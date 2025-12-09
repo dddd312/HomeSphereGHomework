@@ -1,6 +1,8 @@
 package DeviceMange;
 
 
+import com.alibaba.fastjson2.JSON;
+
 public class SmartLock extends Device{
     /**是否上锁*/
     private boolean isLocked;
@@ -21,6 +23,7 @@ private int batteryLevel;
         super(deviceId, name, m);
         this.isLocked = true;
     }
+    public  SmartLock() {}
 
     /**
      * 获取门锁当前状态
@@ -87,6 +90,66 @@ private int batteryLevel;
     @Override
     public void powerOff() {
         setPowerStatus(false);
+    }
+    /**
+     * 执行门锁设备的操作
+     * <p>
+     * 重写父类Device的operation方法，实现门锁特有的操作行为。
+     * 当前实现仅输出操作提示信息到控制台。
+     */
+    @Override
+    public void operation() {
+        System.out.println("门锁Operation");
+    }
+    /**
+     * 将门锁设备对象转换为JSON格式的字符串
+     * <p>
+     * 使用FastJSON库的toJSONString方法，
+     * 将当前SmartLock对象序列化为JSON字符串
+     *
+     * @return 返回表示当前门锁设备对象的JSON字符串，
+     *         包含设备ID、名称、制造商信息等所有字段
+     */
+    @Override
+    public String formatToJsonString() {
+        return JSON.toJSONString(this);
+    }
+    /**
+     * 从JSON字符串解析并创建门锁设备对象
+     * <p>
+     * 使用FastJSON库的parseObject方法，
+     * 将JSON字符串反序列化为SmartLock对象
+     *
+     * @param json 包含门锁设备信息的JSON格式字符串
+     * @return 返回解析后的SmartLock设备对象
+     * @see com.alibaba.fastjson2.JSON#parseObject(String, Class)
+     */
+    @Override
+    public SmartLock parseFromJsonString(String json) {
+        return JSON.parseObject(json, SmartLock.class);
+    }
+
+    /**
+     * 重写Object类的toString方法，返回智能门锁的字符串表示形式
+     * <p>
+     * 该方法会拼接智能门锁的所有关键属性信息，包括：
+     * 1. 设备ID(deviceId)
+     * 2. 设备名称(name)
+     * 3. 制造商信息(manufacturer)
+     * 4. 在线状态(isOnline)
+     * 5. 电源状态(powerStatus)
+     *
+     * @return String 返回格式为："SmartLock{deviceId=xxx, name='xxx', manufacturer=xxx, isOnline=xxx, powerStatus=xxx}"
+     */
+    @Override
+    public String toString(){
+        return "SmartLock{" +
+                "deviceId=" + getDeviceId() +
+                ", name='" + getName() + '\'' +
+                ", manufacturer=" + super.getManufacturer().toString() +
+                ", isOnline=" + super.getIsOnline() +
+                ", powerStatus=" + super.isPowerStatus() +
+                "}";
     }
 
 }

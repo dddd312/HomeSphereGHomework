@@ -1,5 +1,6 @@
 package PowerMange;
 
+import java.text.SimpleDateFormat;
 import java.util.Date;
 
 
@@ -106,4 +107,14 @@ public class RunningLog {
         this.note = note;
     }
 
+    @Override
+    public String toString(){
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+        return "RunningLog{" +
+                "dateTime=" + sdf.format(dateTime) +
+                ", event='" + event + '\'' +
+                ", type=" + type +
+                ", note='" + note + '\'' +
+                '}';
+    }
 }

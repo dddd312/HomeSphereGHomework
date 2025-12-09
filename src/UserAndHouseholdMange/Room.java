@@ -123,11 +123,11 @@ public class Room {
      * @param deviceId 要移除的设备ID，必须为非负数
      *                (如果参数为负数，则不会执行移除操作)
      */
-    public void removeDevice(int deviceId){
+    public boolean removeDevice(int deviceId){
         // 检查设备ID是否为负数
-        if(deviceId<0) return;
+        if(deviceId<0) return false;
         // 使用removeIf方法移除匹配ID的设备
-        devices.removeIf(device -> device.getDeviceId() == deviceId);
+        return devices.removeIf(device -> device.getDeviceId() == deviceId);
     }
     /**
      * 根据设备ID查找房间中的设备

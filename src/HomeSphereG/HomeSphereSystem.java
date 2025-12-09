@@ -4,27 +4,41 @@ import AutomaticationAndScene.AutomationScene;
 import DeviceMange.AirConditioner;
 import DeviceMange.Device;
 import DeviceMange.LightBulb;
+import DeviceMange.Manufacturer;
+import FileAction.WriteAction.FileWriterCilent;
+import LogFormatterStrategy.LogFormatterStrategy;
 import MyException.InvalidUserException;
+import ParseAction.*;
 import PowerMange.EnergyReporting;
 import UserAndHouseholdMange.Household;
 import UserAndHouseholdMange.Room;
 import UserAndHouseholdMange.User;
+import MyTools.IdGenerater;
 
-import java.util.ArrayList;
-import java.util.Date;
+import java.io.BufferedReader;
+import java.io.FileReader;
+import java.io.IOException;
+import java.util.*;
+import java.util.stream.Collectors;
 
 
 public class HomeSphereSystem {
+    /**单例实例*/
+    private volatile static HomeSphereSystem instance;
     /**用户列表*/
     private final ArrayList<User> users =  new ArrayList<>();
     /**家庭列表*/
     private final ArrayList<Household> households = new ArrayList<>();
+    /**生产商列表*/
+    private final ArrayList<Manufacturer> manufacturers = new ArrayList<>();
     /**管理员*/
-    private  User admin;
+    private final User admin;
     /**当前用户*/
     private User currentUser;
 
     public static final String SUPER_USER_NAME = "admin";
+    public static final String MANAGE_USER_ROLE = "admin";
+    public final String LOGSDIR = "src/logfiles/";
 
     /**
      * 构造方法，初始化家庭智能系统
@@ -32,11 +46,32 @@ public class HomeSphereSystem {
      * 2. 将管理员添加到用户列表
      * 3. 初始化当前用户为空
      */
-    public HomeSphereSystem(){
+    private HomeSphereSystem(){
         admin = new User(0, SUPER_USER_NAME, "admin",
                 "管理员", "12345678901");
         users.add(admin);
         currentUser = null;
+    }
+    /**
+     * 获取HomeSphereSystem的单例实例
+     * <p>采用双重检查锁定(Double-Checked Locking)模式实现线程安全的单例</p>
+     *
+     * @return HomeSphereSystem的单例实例
+     *
+     * @implNote 实现细节：
+     * 1. 第一次检查instance是否为null，避免不必要的同步
+     * 2. 同步块内进行第二次检查，确保只有一个线程能创建实例
+     * 3. 使用volatile修饰instance，保证多线程环境下的可见性
+     */
+    public  static  HomeSphereSystem getInstance(){
+        if(instance == null){
+            synchronized(HomeSphereSystem.class){
+                if(instance == null) {
+                    instance = new HomeSphereSystem();
+                }
+            }
+        }
+        return instance;
     }
 
     /**
@@ -62,7 +97,7 @@ public class HomeSphereSystem {
     public void login(String loginName, String loginPassword) throws InvalidUserException {
         // 检查登录名是否为空
         if (loginName == null || loginName.isEmpty()) {
-            System.out.println("loginName can not be null");
+            System.out.println("loginName can not be null\n");
             return;
         }
 
@@ -73,12 +108,12 @@ public class HomeSphereSystem {
                     user.getLoginPassword().equals(loginPassword)) {
                 // 登录成功，设置当前用户
                 currentUser = user;
-                System.out.println("登陆成功。");
+                System.out.println("User " + loginName + " logged in.\n");
                 return;
             }
         }
         // 未找到匹配用户，登录失败
-        throw new InvalidUserException("用户名不存在或密码错误。");
+        throw new InvalidUserException("登陆失败，用户名或密码错误。");
     }
     /**
      * 用户注销方法
@@ -105,8 +140,11 @@ public class HomeSphereSystem {
      */
     public User register(String loginName, String loginPassword, String userName,
                          String phoneNumber){
-        // 创建新用户对象，用户ID自动递增
-        User  newUser = new User(users.size(), loginName, loginPassword,
+        //获取当前User id
+        List<Integer> nowIds = users.stream().map(User::getUserId).collect(Collectors.toList());
+
+        // 创建新用户对象
+        User  newUser = new User(IdGenerater.generateId(nowIds), loginName, loginPassword,
                 userName, phoneNumber);
         //向列表中添加新用户
         this.users.add(newUser);
@@ -147,7 +185,7 @@ public class HomeSphereSystem {
      * 获取系统中所有用户的列表
      * @return 包含所有用户的ArrayList集合，返回的是用户列表的引用而非副本
      */
-    public ArrayList<User> getUsers(){
+    public List<User> getUsers(){
         return users;
     }
 
@@ -157,8 +195,10 @@ public class HomeSphereSystem {
      * @return 新创建的家庭对象
      */
     public Household addHousehold(String address){
-        // 创建新家庭对象，家庭ID自动递增(当前家庭数量+1)
-        Household  newHousehold = new Household(households.size()+1, address);
+        // 创建新家庭对象
+        //获取Id列表
+        List<Integer> nowIds = households.stream().map(Household::getHouseholdId).collect(Collectors.toList());
+        Household  newHousehold = new Household(IdGenerater.generateId(nowIds), address);
         // 将新家庭添加到家庭列表
         households.add(newHousehold);
         return newHousehold;
@@ -196,7 +236,7 @@ public class HomeSphereSystem {
      * 获取系统中所有家庭的列表
      * @return 包含所有家庭的ArrayList集合，返回的是家庭列表的引用而非副本
      */
-    public ArrayList<Household> getHouseholds(){
+    public List<Household> getHouseholds(){
         return households;
     }
 
@@ -306,7 +346,6 @@ public class HomeSphereSystem {
         System.out.println("家庭"+aimH.getHouseholdId()+"的能耗为："+total);
     }
 
-
     /**
      * 手动触发指定家庭中的指定自动化场景
      * @param householdId 家庭ID，小于0的值将被视为无效
@@ -353,10 +392,107 @@ public class HomeSphereSystem {
         // 手动触发找到的场景
         aimS.manualTrig();
     }
+    /**
+     * 按指定策略生成日志文件
+     * <p>该方法允许用户选择不同的日志格式策略，生成对应格式的日志文件</p>
+     *
+     * @param h 要生成日志的家庭对象，不能为null
+     *
+     * @implNote 方法执行流程：
+     * 1. 提示用户选择日志格式策略（JSON/HTML/XML/YAML）
+     * 2. 使用策略模式生成对应格式的日志字符串
+     * 3. 将生成的日志字符串写入到指定路径的文件中
+     *
+     * @throws InputMismatchException 当用户输入的不是预期格式时抛出
+     * @throws IllegalArgumentException 当策略选择无效时抛出
+     * @throws IllegalStateException 当文件写入失败时抛出
+     */
+    public String generateLogFile(Household h, String strategy){
+        try {
 
 
+            // 使用策略模式生成日志字符串
+            LogFormatterStrategy logFormatter = new LogFormatterStrategy();
+            logFormatter.setStrategy(strategy);
+            String aimString =logFormatter.invokeStrategy(h);
+            System.out.println(aimString);
 
+            // 构建文件路径并写入日志文件
+            String path = LOGSDIR + h.getHouseholdId()+"RunningLogs";
+            FileWriterCilent.getFileWriter(strategy).writeFile(path, aimString);
+            return aimString;
 
+        }catch (InputMismatchException e){
+            System.out.println("ID输入格式错误，请输入整形\n");
+            return null;
+        }catch (IllegalArgumentException e){
+            System.out.println(e.getMessage());
+            return null;
+        }catch (IllegalStateException e){
+            System.out.println(e.getMessage());
+            return null;
+        }
+    }
 
+    //厂商相关
+    public void addManufacturer(Manufacturer m){
+        if(m==null) return;
+        manufacturers.add(m);
+    }
+    public void removeManufacturer(Manufacturer m){
+        if(m==null) return;
+        manufacturers.remove(m);
+    }
+    public Manufacturer findManufacturerById(int manufacturerId){
+        if(manufacturerId<0) return null;
+        for(Manufacturer manufacturer : manufacturers){
+            if(manufacturer.getManufacturerId() == manufacturerId){
+                return manufacturer;
+            }
+        }
+        return null;
+    }
+    public List<Manufacturer> getManufacturers(){
+        return manufacturers;
+    }
+    public void initFromFile(){
+        try(FileReader is = new FileReader("init/household.dat");
+            BufferedReader bw = new BufferedReader(is)) {
+            //读取每行
+            String line;
+            while((line =  bw.readLine()) != null){
+                if(line.startsWith("Household")){
+                    new ParseStrategy(new HouseholdStrategy()).loadObject(line,this);
+                } else if (line.startsWith("User")) {
+                    new ParseStrategy(new UserStrategy()).loadObject(line,this);
+                } else if (line.startsWith("Membership")) {
+                    new ParseStrategy(new MembershipStrategy()).loadObject(line,this);
+                } else if (line.startsWith("Room")) {
+                    new ParseStrategy(new RoomStrategy()).loadObject(line,this);
+                } else if (line.startsWith("Manufacturer")) {
+                    new ParseStrategy(new ManufacturerStrategy()).loadObject(line,this);
+                } else if (line.startsWith("AirConditioner")) {
+                    new ParseStrategy(new AirConditionerStrategy()).loadObject(line,this);
+                } else if (line.startsWith("LightBulb")) {
+                    new ParseStrategy(new LightBulbStrategy()).loadObject(line,this);
+                } else if (line.startsWith("SmartLock")) {
+                    new ParseStrategy(new SmartLockStrategy()).loadObject(line,this);
+                } else if (line.startsWith("AutomationScene")) {
+                    new ParseStrategy(new AutomationSceneStrategy()).loadObject(line,this);
+                }
+            }
 
+        }catch (IOException e){
+            e.printStackTrace();
+        }catch (IllegalArgumentException e){
+            System.out.println(e.getMessage());
+        }catch (InputMismatchException e){
+            System.out.println("初始化文件ID格式错误！");
+        }
+    }
 }
+
+
+
+
+

@@ -1,6 +1,9 @@
 package AutomaticationAndScene;
 
 import DeviceMange.*;
+import PowerMange.RunningLog;
+
+import java.util.Date;
 
 
 public class DeviceAction {
@@ -95,14 +98,27 @@ public class DeviceAction {
      * </ol>
      */
     public void execute() {
+        System.out.println("Executing command: "+command+" with parameters: "+parameters);
+        System.out.print(device.getName()+" ");
         //判断设备类型（四个子类）
         if (device instanceof LightBulb) {
             switch (command) {
                 case "powerOn":
                     device.powerOn();
+                    //打印信息
+                    System.out.println("powered on");
+                    //生成日志
+                    Date nowL1 = new Date();
+                    RunningLog logL1 = new RunningLog(nowL1, command, RunningLog.Type.INFO, "");
+                    device.addRunningLog(logL1);
                     break;
                 case "powerOff":
                     device.powerOff();
+                    System.out.println("powered off");
+                    //生成日志
+                    Date nowL2 = new Date();
+                    RunningLog logL2 = new RunningLog(nowL2, command, RunningLog.Type.INFO, "");
+                    device.addRunningLog(logL2);
                     break;
                 case "setBrightness":
                     try {
@@ -111,6 +127,12 @@ public class DeviceAction {
                         }
                         int brightness = Integer.parseInt(parameters);
                         ((LightBulb) device).setBrightness(brightness);
+                        //打印信息
+                        System.out.println("brightness set to "+brightness);
+                        //生成日志
+                        Date nowL3 = new Date();
+                        RunningLog logL3 = new RunningLog(nowL3, command+": "+parameters, RunningLog.Type.INFO, "");
+                        device.addRunningLog(logL3);
                     } catch (NumberFormatException e) {
                         System.out.println("参数格式错误");
                     }
@@ -122,6 +144,12 @@ public class DeviceAction {
                         }
                         int colorTemp = Integer.parseInt(parameters);
                         ((LightBulb) device).setColorTemp(colorTemp);
+                        //打印信息
+                        System.out.println("color set to "+colorTemp);
+                        //生成日志
+                        Date nowL4 = new Date();
+                        RunningLog logL4 = new RunningLog(nowL4, command+": "+parameters, RunningLog.Type.INFO, "");
+                        device.addRunningLog(logL4);
                     } catch (NumberFormatException e) {
                         System.out.println("参数格式错误");
                     }
@@ -133,9 +161,21 @@ public class DeviceAction {
             switch (command) {
                 case "powerOn":
                     device.powerOn();
+                    //打印信息
+                    System.out.println("powered on");
+                    //生成日志
+                    Date nowAC1 = new Date();
+                    RunningLog logAC1 = new RunningLog(nowAC1, command, RunningLog.Type.INFO, "");
+                    device.addRunningLog(logAC1);
                     break;
                 case "powerOff":
                     device.powerOff();
+                    //打印信息
+                    System.out.println("powered off");
+                    //生成日志
+                    Date nowAC2 = new Date();
+                    RunningLog logAC2 = new RunningLog(nowAC2, command, RunningLog.Type.INFO, "");
+                    device.addRunningLog(logAC2);
                     break;
                 case "setTemperature":
                     try {
@@ -144,6 +184,12 @@ public class DeviceAction {
                         }
                         double targetTemp = Double.parseDouble(parameters);
                         ((AirConditioner) device).setTargetTemp(targetTemp);
+                        //打印信息
+                        System.out.println("target temperature set to "+targetTemp);
+                        //生成日志
+                        Date nowAC3 = new Date();
+                        RunningLog logAC3 = new RunningLog(nowAC3, command+": "+parameters, RunningLog.Type.INFO, "");
+                        device.addRunningLog(logAC3);
                     } catch (NumberFormatException e) {
                         System.out.println("参数格式错误");
                     }
@@ -157,12 +203,30 @@ public class DeviceAction {
             switch (command) {
                 case "powerOn":
                     device.powerOn();
+                    //打印信息
+                    System.out.println("powered on");
+                    //生成日志
+                    Date nowSL1 = new Date();
+                    RunningLog logSL1 = new RunningLog(nowSL1, command, RunningLog.Type.INFO, "");
+                    device.addRunningLog(logSL1);
                     break;
                 case "powerOff":
                     device.powerOff();
+                    //打印信息
+                    System.out.println("powered off");
+                    //生成日志
+                    Date nowSL2 = new Date();
+                    RunningLog logSL2 = new RunningLog(nowSL2, command, RunningLog.Type.INFO, "");
+                    device.addRunningLog(logSL2);
                     break;
                 case "setLocked":
                     ((SmartLock) device).setLocked(Boolean.parseBoolean(parameters));
+                    //打印信息
+                    System.out.println("locked set to "+parameters);
+                    //生成日志
+                    Date nowSL3 = new Date();
+                    RunningLog logSL3 = new RunningLog(nowSL3, command+": "+parameters, RunningLog.Type.INFO, "");
+                    device.addRunningLog(logSL3);
                 default:
                     System.out.println("命令不存在");
             }
@@ -170,9 +234,21 @@ public class DeviceAction {
             switch (command) {
                 case "powerOn":
                     device.powerOn();
+                    //打印信息
+                    System.out.println("powered on");
+                    //生成日志
+                    Date nowBS1 = new Date();
+                    RunningLog logBS1 = new RunningLog(nowBS1, command, RunningLog.Type.INFO, "");
+                    device.addRunningLog(logBS1);
                     break;
                 case "powerOff":
                     device.powerOff();
+                    //打印信息
+                    System.out.println("powered off");
+                    //生成日志
+                    Date nowBS2 = new Date();
+                    RunningLog logBS2 = new RunningLog(nowBS2, command, RunningLog.Type.INFO, "");
+                    device.addRunningLog(logBS2);
                     break;
                 default:
                     System.out.println("命令不存在");

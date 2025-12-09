@@ -2,6 +2,7 @@ package UserAndHouseholdMange;
 
 import AutomaticationAndScene.AutomationScene;
 import DeviceMange.Device;
+import MyException.NotAdminException;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -133,6 +134,21 @@ public class Household {
      */
     public ArrayList<Membership> getMemberships(){
         return memberships;
+    }
+    /**
+     * 内部方法 - 添加成员关系到家庭成员的列表
+     *
+     * @param membership 要添加的成员关系对象，不能为null
+     *
+     * 说明：此方法是用于内部操作的辅助方法，直接将成员关系对象添加到家庭的成员列表中。
+     * 方法会先检查传入的成员关系对象是否为null，
+     * 如果为null则直接返回不做任何操作，
+     * 否则将成员关系添加到家庭的成员列表中。
+     * 注意：此方法不会维护用户对象中的成员关系列表，仅用于内部操作。
+     */
+    public void _addMembership(Membership membership){
+        if(membership==null) return;
+        memberships.add(membership);
     }
     //Room相关
     /**
@@ -287,6 +303,32 @@ public class Household {
         }
         return devices;
     }
+    /**
+     * 检查指定用户是否为当前家庭的管理员
+     *
+     * @param userId 要检查的用户ID
+     * @throws NotAdminException 当用户不是管理员时抛出异常，包含错误提示信息
+     *
+     * 说明：此方法用于验证用户是否具有当前家庭的管理权限。
+     * 方法首先检查是否为超级管理员(userId=0)，
+     * 如果是则直接通过验证；
+     * 否则遍历家庭成员关系，查找匹配的用户ID且角色为"admin"的成员；
+     * 如果未找到符合条件的成员，则抛出NotAdminException异常。
+     * 注意：超级管理员(userId=0)拥有所有家庭的管理权限。
+     */
+    public void isAdminUser(int userId) throws NotAdminException {
+        //超级管理员
+        if(userId==0)return;
+        //家庭管理员
+        for(Membership membership : memberships){
+            if(membership.getUser().getUserId() == userId && membership.getRole().equals("admin")){
+                return;
+            }
+        }
+        //非管理员
+        throw new NotAdminException("非管理员用户");
+    }
+
 
 
     /**
@@ -311,6 +353,13 @@ public class Household {
         // 类型转换后比较家庭ID
         Household t = (Household) o;
         return this.householdId == t.householdId;
+    }
+    @Override
+    public String toString(){
+        return "Household{" +
+                "householdId=" + householdId +
+                ", address='" + address + '\'' +
+                '}';
     }
 
 }

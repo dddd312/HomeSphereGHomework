@@ -12,5 +12,9 @@
     <orderEntry type="library" name="fastjson2-2.0.59-sources" level="project" />
     <orderEntry type="library" name="fastjson2-2.0.59-javadoc" level="project" />
     <orderEntry type="library" name="fastjson2-2.0.59" level="project" />
+    <orderEntry type="library" name="dom4j-2.2.0-javadoc" level="project" />
+    <orderEntry type="library" name="dom4j-2.2.0-sources" level="project" />
+    <orderEntry type="library" name="dom4j-2.2.0" level="project" />
+    <orderEntry type="library" name="dom4j-2.2.01" level="project" />
   </component>
 </module>

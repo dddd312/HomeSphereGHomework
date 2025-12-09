@@ -214,4 +214,25 @@ public class User {
         // 比较两个用户的ID是否相同
         return this.userId == t.userId;
     }
+    /**
+     * 重写toString方法，返回用户对象的字符串表示形式
+     *
+     * @return 返回包含用户基本信息的格式化字符串，格式为：
+     *         "User{userId=xxx, loginName='xxx', userName='xxx', phoneNumber='xxx'}"
+     *
+     * <p>此方法用于生成用户对象的可读字符串表示，包含用户ID、登录名、真实姓名和电话号码等关键信息。
+     * 主要用于调试和日志记录，方便查看用户对象的状态。</p>
+     *
+     * <p>注意：此方法不包含敏感信息如密码，也不包含成员关系信息。</p>
+     */
+    @Override
+    public String toString() {
+        return "User{" +
+                "userId=" + userId +
+                ", loginName='" + loginName + '\'' +
+                ", userName='" + userName + '\'' +
+                ", phoneNumber='" + phoneNumber + '\'' +
+                '}';
+    }
+
 }

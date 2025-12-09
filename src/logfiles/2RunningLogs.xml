@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<household householdId="2" address="西安市长安区东祥路1号">
+	<rooms>
+		<room roomId="1" roomName="客厅">
+			<devices>
+				<device deviceId="8206" deviceName="我的空调">
+					<runningLogs/>
+				</device>
+				<device deviceId="5480" deviceName="智能灯">
+					<runningLogs/>
+				</device>
+				<device deviceId="8483" deviceName="智能锁">
+					<runningLogs/>
+				</device>
+			</devices>
+		</room>
+	</rooms>
+</household>

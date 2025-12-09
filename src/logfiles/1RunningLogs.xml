@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<household householdId="1" address="西安市友谊西路127号">
+	<rooms>
+		<room roomId="1" roomName="我的客厅">
+			<devices>
+				<device deviceId="4921" deviceName="客厅空调">
+					<runningLogs/>
+				</device>
+				<device deviceId="8416" deviceName="客厅吸顶灯">
+					<runningLogs/>
+				</device>
+				<device deviceId="371" deviceName="智能门锁">
+					<runningLogs/>
+				</device>
+			</devices>
+		</room>
+		<room roomId="2" roomName="主卧">
+			<devices>
+				<device deviceId="3427" deviceName="主卧空调">
+					<runningLogs/>
+				</device>
+				<device deviceId="7694" deviceName="主卧灯">
+					<runningLogs/>
+				</device>
+			</devices>
+		</room>
+		<room roomId="3" roomName="次卧">
+			<devices>
+				<device deviceId="2290" deviceName="次卧空调">
+					<runningLogs/>
+				</device>
+				<device deviceId="2396" deviceName="次卧灯">
+					<runningLogs/>
+				</device>
+			</devices>
+		</room>
+	</rooms>
+</household>

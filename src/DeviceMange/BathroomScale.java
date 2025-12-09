@@ -1,6 +1,8 @@
 package DeviceMange;
 
 
+import com.alibaba.fastjson2.JSON;
+
 public class BathroomScale extends Device{
     /**体重*/
     private double bodyMass;
@@ -23,7 +25,7 @@ public class BathroomScale extends Device{
         this.bodyMass = 0;
         this.batteryLevel = 0;
     }
-
+    public  BathroomScale() {}
     /**
      * 获取当前测量的体重值
      *
@@ -90,4 +92,67 @@ public class BathroomScale extends Device{
     public void powerOff() {
         setPowerStatus(false);
     }
+    /**
+     * 执行体重秤设备的操作
+     * <p>
+     * 实现Device类的抽象方法，定义体重秤设备的具体操作行为。
+     * 当前实现为简单的控制台输出操作标识信息
+     */
+    @Override
+    public void operation() {
+        System.out.println("体重秤Operation");
+    }
+    /**
+     * 将体重秤设备对象转换为JSON格式的字符串
+     * <p>
+     * 使用FastJSON库的toJSONString方法，
+     * 将当前BathroomScale对象序列化为JSON字符串
+     *
+     * @return 返回表示当前体重秤设备对象的JSON字符串，
+     *         包含设备ID、名称、制造商信息等所有字段
+     */
+    @Override
+    public String formatToJsonString() {
+        return JSON.toJSONString(this);
+    }
+    /**
+     * 从JSON字符串解析并创建智体重秤设备对象
+     * <p>
+     * 使用FastJSON库的parseObject方法，
+     * 将JSON字符串反序列化为BathroomScale对象
+     *
+     * @param json 包含体重秤设备信息的JSON格式字符串
+     * @return 返回解析后的BathroomScale设备对象
+     * @see com.alibaba.fastjson2.JSON#parseObject(String, Class)
+     */
+    @Override
+    public BathroomScale parseFromJsonString(String json) {
+        return JSON.parseObject(json, BathroomScale.class);
+    }
+
+    /**
+     * 重写toString方法，返回浴室秤设备的详细信息字符串表示
+     *
+     * @return String 返回包含设备信息的格式化字符串，格式为：
+     *         "BathroomScale{deviceId=xxx, name='xxx', manufacturer=xxx, isOnline=xxx, powerStatus=xxx}"
+     *         其中：
+     *         - deviceId: 设备唯一标识符
+     *         - name: 设备名称
+     *         - manufacturer: 制造商信息(调用Manufacturer类的toString方法)
+     *         - isOnline: 设备在线状态
+     *         - powerStatus: 设备电源状态
+     */
+    @Override
+    public String toString(){
+        // 使用字符串拼接构建设备信息字符串
+        // 包含设备ID、名称、制造商信息、在线状态和电源状态
+        return "BathroomScale{" +
+                "deviceId=" + getDeviceId() +
+                ", name='" + getName() + '\'' +
+                ", manufacturer=" + super.getManufacturer().toString() +
+                ", isOnline=" + super.getIsOnline() +
+                ", powerStatus=" + super.isPowerStatus() +
+                "}";
+    }
+
 }
